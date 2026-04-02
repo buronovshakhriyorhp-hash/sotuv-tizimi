@@ -99,6 +99,8 @@ export interface Product {
   categoryId?: number | null;
   salePrice: number;
   minStockLevel: number;
+  /** @nullable */
+  imageUrl?: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -117,6 +119,7 @@ export interface CreateProductBody {
   categoryId?: number;
   salePrice: number;
   minStockLevel?: number;
+  imageUrl?: string | null;
 }
 
 export interface UpdateProductBody {
@@ -127,6 +130,7 @@ export interface UpdateProductBody {
   salePrice?: number;
   minStockLevel?: number;
   isActive?: boolean;
+  imageUrl?: string | null;
 }
 
 export interface InventoryBatch {
@@ -284,6 +288,8 @@ export interface CreateSaleItemInput {
 
 export interface CreateSaleBody {
   customerId?: number;
+  customerName?: string | null;
+  customerPhone?: string | null;
   items: CreateSaleItemInput[];
   cashAmount?: number;
   cardAmount?: number;

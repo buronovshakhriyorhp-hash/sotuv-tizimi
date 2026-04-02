@@ -21,7 +21,7 @@ async function seed() {
   const [admin] = await db.insert(usersTable).values({
     username: "admin",
     passwordHash,
-    fullName: "Dilshod Karimov",
+    fullName: "Umirzoqov Dilshoq",
     role: "admin",
   }).returning();
 
@@ -46,121 +46,121 @@ async function seed() {
     role: "courier",
   });
 
-  // Create categories
-  const [oziq] = await db.insert(categoriesTable).values({ name: "Oziq-ovqat", description: "Kundalik oziq-ovqat mahsulotlari" }).returning();
-  const [ichimlik] = await db.insert(categoriesTable).values({ name: "Ichimliklar", description: "Suv va ichimliklar" }).returning();
-  const [maishiy] = await db.insert(categoriesTable).values({ name: "Maishiy", description: "Maishiy ehtiyoj mollari" }).returning();
-  const [kanselyariya] = await db.insert(categoriesTable).values({ name: "Kanselyariya", description: "Kanselyariya mahsulotlari" }).returning();
+  // Create plumbing categories
+  const [quvurlar] = await db.insert(categoriesTable).values({ name: "Quvurlar", description: "PVC va metall quvurlar" }).returning();
+  const [kranlar] = await db.insert(categoriesTable).values({ name: "Kranlar va ventillar", description: "Suv kranlar va to'sib-qo'yuvchilar" }).returning();
+  const [fitinglar] = await db.insert(categoriesTable).values({ name: "Fitinglar", description: "Quvur biriktirgichlari va fitinglar" }).returning();
+  const [jihozlar] = await db.insert(categoriesTable).values({ name: "Santexnika jihozlari", description: "Dush, vanna, umivol'nik va boshqalar" }).returning();
 
-  // Create products
-  const [non] = await db.insert(productsTable).values({
-    name: "Non (1 dona)",
+  // Create plumbing products
+  const [p1] = await db.insert(productsTable).values({
+    name: "PVC quvur 1/2\" (1 metr)",
     barcode: "8600001000001",
-    unit: "dona",
-    categoryId: oziq.id,
-    salePrice: "5000",
-    minStockLevel: 20,
-  }).returning();
-
-  const [sut] = await db.insert(productsTable).values({
-    name: "Sut (1 litr)",
-    barcode: "8600001000002",
-    unit: "litr",
-    categoryId: oziq.id,
+    unit: "m",
+    categoryId: quvurlar.id,
     salePrice: "12000",
-    minStockLevel: 10,
+    minStockLevel: 50,
   }).returning();
 
-  const [suv] = await db.insert(productsTable).values({
-    name: "Ichimlik suv (1.5L)",
-    barcode: "8600001000003",
-    unit: "shisha",
-    categoryId: ichimlik.id,
-    salePrice: "8000",
+  const [p2] = await db.insert(productsTable).values({
+    name: "PVC quvur 3/4\" (1 metr)",
+    barcode: "8600001000002",
+    unit: "m",
+    categoryId: quvurlar.id,
+    salePrice: "18000",
     minStockLevel: 30,
   }).returning();
 
-  const [kolaPet] = await db.insert(productsTable).values({
-    name: "Kola 2L",
-    barcode: "8600001000004",
-    unit: "shisha",
-    categoryId: ichimlik.id,
-    salePrice: "22000",
-    minStockLevel: 15,
-  }).returning();
-
-  const [sabun] = await db.insert(productsTable).values({
-    name: "Qo'l sabuni (500ml)",
-    barcode: "8600001000005",
-    unit: "dona",
-    categoryId: maishiy.id,
-    salePrice: "18000",
-    minStockLevel: 10,
-  }).returning();
-
-  const [daftar] = await db.insert(productsTable).values({
-    name: "Daftar (96 varaq)",
-    barcode: "8600001000006",
-    unit: "dona",
-    categoryId: kanselyariya.id,
-    salePrice: "15000",
+  const [p3] = await db.insert(productsTable).values({
+    name: "Metal quvur 1/2\" (1 metr)",
+    barcode: "8600001000003",
+    unit: "m",
+    categoryId: quvurlar.id,
+    salePrice: "35000",
     minStockLevel: 20,
   }).returning();
 
-  const [qalam] = await db.insert(productsTable).values({
-    name: "Qalam (ko'k)",
+  const [p4] = await db.insert(productsTable).values({
+    name: "Balonchik kran 1/2\"",
+    barcode: "8600001000004",
+    unit: "dona",
+    categoryId: kranlar.id,
+    salePrice: "25000",
+    minStockLevel: 15,
+  }).returning();
+
+  const [p5] = await db.insert(productsTable).values({
+    name: "Balonchik kran 3/4\"",
+    barcode: "8600001000005",
+    unit: "dona",
+    categoryId: kranlar.id,
+    salePrice: "35000",
+    minStockLevel: 10,
+  }).returning();
+
+  const [p6] = await db.insert(productsTable).values({
+    name: "Burchak fitingi 1/2\"",
+    barcode: "8600001000006",
+    unit: "dona",
+    categoryId: fitinglar.id,
+    salePrice: "8000",
+    minStockLevel: 20,
+  }).returning();
+
+  const [p7] = await db.insert(productsTable).values({
+    name: "Mufta 1/2\"",
     barcode: "8600001000007",
     unit: "dona",
-    categoryId: kanselyariya.id,
-    salePrice: "3000",
-    minStockLevel: 50,
+    categoryId: fitinglar.id,
+    salePrice: "5000",
+    minStockLevel: 30,
   }).returning();
 
   // Create inventory batches (FIFO)
   const batch1 = await db.insert(inventoryBatchesTable).values({
-    productId: non.id, costPrice: "3500", quantity: 100, remainingQuantity: 85,
-    supplierName: "Novvoy №1",
+    productId: p1.id, costPrice: "8000", quantity: 200, remainingQuantity: 175,
+    supplierName: "PolyPlast Toshkent",
   }).returning();
-  
+
   const batch2 = await db.insert(inventoryBatchesTable).values({
-    productId: sut.id, costPrice: "9000", quantity: 50, remainingQuantity: 45,
-    supplierName: "Sut zavodi",
+    productId: p2.id, costPrice: "12000", quantity: 150, remainingQuantity: 130,
+    supplierName: "PolyPlast Toshkent",
   }).returning();
 
   const batch3 = await db.insert(inventoryBatchesTable).values({
-    productId: suv.id, costPrice: "5500", quantity: 120, remainingQuantity: 110,
-    supplierName: "Aqua",
+    productId: p3.id, costPrice: "22000", quantity: 80, remainingQuantity: 70,
+    supplierName: "MetalTrade",
   }).returning();
 
   const batch4 = await db.insert(inventoryBatchesTable).values({
-    productId: kolaPet.id, costPrice: "16000", quantity: 60, remainingQuantity: 52,
-    supplierName: "Pepsi distribyutor",
+    productId: p4.id, costPrice: "16000", quantity: 60, remainingQuantity: 52,
+    supplierName: "Santex Servis",
   }).returning();
 
   const batch5 = await db.insert(inventoryBatchesTable).values({
-    productId: sabun.id, costPrice: "12000", quantity: 40, remainingQuantity: 38,
-    supplierName: "Kimyo zavodi",
+    productId: p5.id, costPrice: "24000", quantity: 40, remainingQuantity: 35,
+    supplierName: "Santex Servis",
   }).returning();
 
   const batch6 = await db.insert(inventoryBatchesTable).values({
-    productId: daftar.id, costPrice: "10000", quantity: 80, remainingQuantity: 75,
-    supplierName: "Yozuv zavodi",
+    productId: p6.id, costPrice: "5000", quantity: 100, remainingQuantity: 90,
+    supplierName: "Fitinlar zavodi",
   }).returning();
 
   const batch7 = await db.insert(inventoryBatchesTable).values({
-    productId: qalam.id, costPrice: "1500", quantity: 200, remainingQuantity: 185,
-    supplierName: "Qalam zavodi",
+    productId: p7.id, costPrice: "3000", quantity: 200, remainingQuantity: 180,
+    supplierName: "Fitinlar zavodi",
   }).returning();
 
   // Record movements for batches
   for (const [batch, productId] of [
-    [batch1[0], non.id],
-    [batch2[0], sut.id],
-    [batch3[0], suv.id],
-    [batch4[0], kolaPet.id],
-    [batch5[0], sabun.id],
-    [batch6[0], daftar.id],
-    [batch7[0], qalam.id],
+    [batch1[0], p1.id],
+    [batch2[0], p2.id],
+    [batch3[0], p3.id],
+    [batch4[0], p4.id],
+    [batch5[0], p5.id],
+    [batch6[0], p6.id],
+    [batch7[0], p7.id],
   ] as const) {
     await db.insert(inventoryMovementsTable).values({
       productId,
@@ -173,36 +173,34 @@ async function seed() {
   }
 
   // Create customers
-  const [ahmadjon] = await db.insert(customersTable).values({
-    name: "Ahmadjon Toshev",
+  const [customer1] = await db.insert(customersTable).values({
+    name: "Abdullayev Sherzod",
     phone: "+998901234567",
     address: "Toshkent, Yunusobod",
     totalDebt: "150000",
     totalPurchases: "850000",
   }).returning();
 
-  const [malika] = await db.insert(customersTable).values({
-    name: "Malika Xasanova",
+  const [customer2] = await db.insert(customersTable).values({
+    name: "Karimov Mansur",
     phone: "+998901234568",
     address: "Toshkent, Chilonzor",
     totalDebt: "0",
     totalPurchases: "1200000",
   }).returning();
 
-  const [jasur] = await db.insert(customersTable).values({
-    name: "Jasur Mirzayev",
+  const [customer3] = await db.insert(customersTable).values({
+    name: "Toshpulatov Jasur",
     phone: "+998901234569",
     address: "Toshkent, Sergeli",
     totalDebt: "300000",
     totalPurchases: "2100000",
   }).returning();
 
-  // Create some sample sales
-  const now = new Date();
-  
+  // Sample sales
   const [sale1] = await db.insert(salesTable).values({
     invoiceNumber: "INV-20260401-1001",
-    customerId: malika.id,
+    customerId: customer2.id,
     cashierId: cashier.id,
     status: "delivered",
     paymentType: "cash",
@@ -213,18 +211,17 @@ async function seed() {
     totalDiscount: "0",
     totalProfit: "25000",
     isDelivery: false,
+    notes: "Tez yetkazib berildi",
   }).returning();
 
   await db.insert(saleItemsTable).values([
-    { saleId: sale1.id, productId: suv.id, quantity: 5, salePrice: "8000", costPrice: "5500", discount: "0", totalAmount: "40000", profit: "12500" },
-    { saleId: sale1.id, productId: kolaPet.id, quantity: 1, salePrice: "22000", costPrice: "16000", discount: "0", totalAmount: "22000", profit: "6000" },
-    { saleId: sale1.id, productId: non.id, quantity: 2, salePrice: "5000", costPrice: "3500", discount: "0", totalAmount: "10000", profit: "3000" },
-    { saleId: sale1.id, productId: qalam.id, quantity: 1, salePrice: "3000", costPrice: "1500", discount: "0", totalAmount: "3000", profit: "1500" },
+    { saleId: sale1.id, productId: p1.id, quantity: 5, salePrice: "12000", costPrice: "8000", discount: "0", totalAmount: "60000", profit: "20000" },
+    { saleId: sale1.id, productId: p4.id, quantity: 1, salePrice: "25000", costPrice: "16000", discount: "0", totalAmount: "25000", profit: "9000" },
   ]);
 
   const [sale2] = await db.insert(salesTable).values({
     invoiceNumber: "INV-20260401-1002",
-    customerId: ahmadjon.id,
+    customerId: customer1.id,
     cashierId: cashier.id,
     status: "pending",
     paymentType: "mixed",
@@ -236,38 +233,15 @@ async function seed() {
     totalProfit: "80000",
     isDelivery: true,
     customerAddress: "Toshkent, Yunusobod 7-kv",
-    notes: "Uyga yetkazish kerak",
+    notes: "Uyga yetkazish kerak, 3-qavat",
   }).returning();
 
   await db.insert(saleItemsTable).values([
-    { saleId: sale2.id, productId: sut.id, quantity: 10, salePrice: "12000", costPrice: "9000", discount: "10000", totalAmount: "110000", profit: "40000" },
-    { saleId: sale2.id, productId: sabun.id, quantity: 5, salePrice: "18000", costPrice: "12000", discount: "0", totalAmount: "90000", profit: "30000" },
-    { saleId: sale2.id, productId: daftar.id, quantity: 3, salePrice: "15000", costPrice: "10000", discount: "0", totalAmount: "45000", profit: "15000" },
+    { saleId: sale2.id, productId: p3.id, quantity: 5, salePrice: "35000", costPrice: "22000", discount: "10000", totalAmount: "165000", profit: "55000" },
+    { saleId: sale2.id, productId: p5.id, quantity: 2, salePrice: "35000", costPrice: "24000", discount: "0", totalAmount: "70000", profit: "22000" },
   ]);
 
-  const [sale3] = await db.insert(salesTable).values({
-    invoiceNumber: "INV-20260401-1003",
-    customerId: jasur.id,
-    cashierId: admin.id,
-    status: "prepared",
-    paymentType: "card",
-    cashAmount: "0",
-    cardAmount: "180000",
-    debtAmount: "0",
-    totalAmount: "180000",
-    totalDiscount: "0",
-    totalProfit: "60000",
-    isDelivery: true,
-    customerAddress: "Toshkent, Sergeli 12-kv",
-  }).returning();
-
-  await db.insert(saleItemsTable).values([
-    { saleId: sale3.id, productId: kolaPet.id, quantity: 5, salePrice: "22000", costPrice: "16000", discount: "0", totalAmount: "110000", profit: "30000" },
-    { saleId: sale3.id, productId: suv.id, quantity: 4, salePrice: "8000", costPrice: "5500", discount: "0", totalAmount: "32000", profit: "10000" },
-    { saleId: sale3.id, productId: non.id, quantity: 8, salePrice: "5000", costPrice: "3500", discount: "0", totalAmount: "40000", profit: "12000" },
-  ]);
-
-  // Add some expenses
+  // Expenses
   await db.insert(expensesTable).values([
     { category: "Ofis ijarasi", description: "Aprel oyi ijarasi", amount: "2000000" },
     { category: "Ishchi oyligi", description: "Kassir oyligi (Aziz)", amount: "1500000" },
@@ -277,8 +251,7 @@ async function seed() {
   ]);
 
   console.log("Seed completed successfully!");
-  console.log("Login credentials:");
-  console.log("  Admin: admin / admin123");
+  console.log("  Admin: admin / admin123  (Umirzoqov Dilshoq)");
   console.log("  Kassir: kassir / kassir123");
   console.log("  Omborchi: ombor / ombor123");
   console.log("  Kuryer: kuryer / kuryer123");

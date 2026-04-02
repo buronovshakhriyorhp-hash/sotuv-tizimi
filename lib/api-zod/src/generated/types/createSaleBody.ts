@@ -9,6 +9,8 @@ import type { CreateSaleItemInput } from "./createSaleItemInput";
 
 export interface CreateSaleBody {
   customerId?: number;
+  customerName?: string | null;
+  customerPhone?: string | null;
   items: CreateSaleItemInput[];
   cashAmount?: number;
   cardAmount?: number;

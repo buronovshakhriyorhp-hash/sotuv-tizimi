@@ -46,6 +46,7 @@ async function getProductWithStock(productId: number) {
     categoryId: product.categoryId,
     salePrice: Number(product.salePrice),
     minStockLevel: product.minStockLevel,
+    imageUrl: product.imageUrl ?? null,
     isActive: product.isActive,
     createdAt: product.createdAt,
     currentStock,

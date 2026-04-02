@@ -16,6 +16,8 @@ export interface Product {
   categoryId?: number | null;
   salePrice: number;
   minStockLevel: number;
+  /** @nullable */
+  imageUrl?: string | null;
   isActive: boolean;
   createdAt: Date;
 }

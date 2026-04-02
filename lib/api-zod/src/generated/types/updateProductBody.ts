@@ -14,4 +14,5 @@ export interface UpdateProductBody {
   salePrice?: number;
   minStockLevel?: number;
   isActive?: boolean;
+  imageUrl?: string | null;
 }

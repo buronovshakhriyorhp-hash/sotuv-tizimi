@@ -13,4 +13,5 @@ export interface CreateProductBody {
   categoryId?: number;
   salePrice: number;
   minStockLevel?: number;
+  imageUrl?: string | null;
 }

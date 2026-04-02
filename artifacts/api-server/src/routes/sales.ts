@@ -113,7 +113,27 @@ router.post("/sales", authMiddleware, async (req, res): Promise<void> => {
     return;
   }
 
-  const { items, cashAmount = 0, cardAmount = 0, debtAmount = 0, customerId, isDelivery = false, customerAddress, notes } = parsed.data;
+  let { items, cashAmount = 0, cardAmount = 0, debtAmount = 0, customerId, customerName, customerPhone, isDelivery = false, customerAddress, notes } = parsed.data;
+
+  // Find or create customer from name/phone if provided (and no customerId)
+  if (!customerId && customerName) {
+    if (customerPhone) {
+      const existing = await db.select().from(customersTable).where(eq(customersTable.phone, customerPhone));
+      if (existing.length > 0) {
+        customerId = existing[0].id;
+      }
+    }
+    if (!customerId) {
+      const [newCust] = await db.insert(customersTable).values({
+        name: customerName,
+        phone: customerPhone ?? null,
+        address: customerAddress ?? null,
+        totalDebt: "0",
+        totalPurchases: "0",
+      }).returning();
+      customerId = newCust.id;
+    }
+  }
 
   let totalAmount = 0;
   let totalDiscount = 0;

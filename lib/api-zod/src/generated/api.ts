@@ -178,6 +178,7 @@ export const ListProductsResponseItem = zod
     categoryId: zod.number().nullish(),
     salePrice: zod.number(),
     minStockLevel: zod.number(),
+    imageUrl: zod.string().nullish(),
     isActive: zod.boolean(),
     createdAt: zod.coerce.date(),
   })
@@ -200,6 +201,7 @@ export const CreateProductBody = zod.object({
   categoryId: zod.number().optional(),
   salePrice: zod.number(),
   minStockLevel: zod.number().optional(),
+  imageUrl: zod.string().nullish(),
 });
 
 /**
@@ -218,6 +220,7 @@ export const GetProductResponse = zod
     categoryId: zod.number().nullish(),
     salePrice: zod.number(),
     minStockLevel: zod.number(),
+    imageUrl: zod.string().nullish(),
     isActive: zod.boolean(),
     createdAt: zod.coerce.date(),
   })
@@ -244,6 +247,7 @@ export const UpdateProductBody = zod.object({
   salePrice: zod.number().optional(),
   minStockLevel: zod.number().optional(),
   isActive: zod.boolean().optional(),
+  imageUrl: zod.string().nullish(),
 });
 
 export const UpdateProductResponse = zod
@@ -255,6 +259,7 @@ export const UpdateProductResponse = zod
     categoryId: zod.number().nullish(),
     salePrice: zod.number(),
     minStockLevel: zod.number(),
+    imageUrl: zod.string().nullish(),
     isActive: zod.boolean(),
     createdAt: zod.coerce.date(),
   })
@@ -474,6 +479,8 @@ export const ListSalesResponse = zod.array(ListSalesResponseItem);
  */
 export const CreateSaleBody = zod.object({
   customerId: zod.number().optional(),
+  customerName: zod.string().nullish(),
+  customerPhone: zod.string().nullish(),
   items: zod.array(
     zod.object({
       productId: zod.number(),

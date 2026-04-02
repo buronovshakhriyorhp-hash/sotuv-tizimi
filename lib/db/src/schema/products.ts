@@ -11,6 +11,7 @@ export const productsTable = pgTable("products", {
   categoryId: integer("category_id").references(() => categoriesTable.id),
   salePrice: numeric("sale_price", { precision: 15, scale: 2 }).notNull().default("0"),
   minStockLevel: integer("min_stock_level").notNull().default(5),
+  imageUrl: text("image_url"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
