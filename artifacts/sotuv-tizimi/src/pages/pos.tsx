@@ -258,12 +258,12 @@ export default function POSPage() {
 
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground">Mijoz (nasiya uchun)</Label>
-              <Select value={customerId} onValueChange={setCustomerId}>
+              <Select value={customerId || "none"} onValueChange={(v) => setCustomerId(v === "none" ? "" : v)}>
                 <SelectTrigger className="h-8 text-sm">
                   <SelectValue placeholder="Mijoz tanlang..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">— Tanlanmagan —</SelectItem>
+                  <SelectItem value="none">— Tanlanmagan —</SelectItem>
                   {customers?.map((c) => (
                     <SelectItem key={c.id} value={String(c.id)}>
                       {c.name} {c.phone ? `(${c.phone})` : ""}
