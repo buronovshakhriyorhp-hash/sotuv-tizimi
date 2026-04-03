@@ -1,4 +1,4 @@
-import { db, usersTable, categoriesTable, productsTable, inventoryBatchesTable, customersTable, expensesTable, salesTable, saleItemsTable, inventoryMovementsTable } from "@workspace/db";
+import { db, usersTable, categoriesTable, productsTable, inventoryBatchesTable, customersTable, expensesTable, salesTable, saleItemsTable, inventoryMovementsTable, suppliersTable } from "@workspace/db";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 

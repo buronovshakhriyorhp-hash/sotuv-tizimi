@@ -4,6 +4,8 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+This is **Sotuv Tizimi** — a professional POS & Inventory Management System for an Uzbek plumbing/sanitary goods store (Urkzor Bozori). Admin: Umirzoqov Dilshoq.
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces
@@ -12,85 +14,122 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **TypeScript version**: 5.9
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
+- **Validation**: Zod (`zod` — NOT `zod/v4` subpath, esbuild cannot resolve it), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Build**: esbuild (ESM bundle)
+- **Frontend**: React + Vite + TailwindCSS + shadcn/ui
+- **Auth**: JWT in localStorage via `auth-setup.ts`, `setAuthTokenGetter` from `@workspace/api-client-react`
+
+## Key Rules
+
+- **NEVER import from `zod/v4`** in api-server routes — use `import { z } from "zod"` or avoid zod entirely. esbuild cannot resolve `zod/v4` subpath.
+- **Radix Select**: never use `value=""` — use `"none"` sentinel for empty/placeholder values.
+- `use-auth.tsx` must have `// @refresh reset` at the top (mixed component+hook export causes React Fast Refresh crash).
 
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
+├── artifacts/
+│   ├── api-server/         # Express API server
+│   └── sotuv-tizimi/       # React frontend (Vite)
+├── lib/
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+├── scripts/                # Utility scripts
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+├── tsconfig.json
+└── package.json
 ```
+
+## User Roles & Accounts
+
+| Username | Password   | Role       | Default Route  |
+|----------|-----------|------------|----------------|
+| admin    | admin123   | admin      | /dashboard     |
+| kassir   | kassir123  | cashier    | /pos           |
+| ombor    | ombor123   | warehouse  | /warehouse     |
+| kuryer   | kuryer123  | courier    | /deliveries    |
+| hippo    | hippo123   | superadmin | /dashboard     |
+
+Hippo user was added directly via SQL (seed skips if users exist).
+
+## Database Schema
+
+Tables: `users`, `products`, `customers`, `sales`, `sale_items`, `expenses`, `deliveries`, `delivery_items`, `inventory_batches`, `suppliers`, `shifts`
+
+Key additions:
+- `user_role` pgEnum includes `superadmin`
+- `customers.bonus_points` integer column
+- `suppliers` table: id, name, phone, address, contact_person, total_debt, notes
+- `shifts` table: id, user_id, status (open/closed), opened_at, closed_at, opening_cash, closing_cash, total_sales, total_cash, total_card, total_debt, sales_count, notes
+
+## API Routes
+
+- `/api/auth/login`, `/api/auth/me` — authentication
+- `/api/products` — CRUD + FIFO inventory batches
+- `/api/customers` — customer management + debt/bonus
+- `/api/sales` — POS sales with split payment (cash/card/debt)
+- `/api/expenses` — expense tracking
+- `/api/deliveries` — delivery management
+- `/api/suppliers` — supplier CRUD (NEW)
+- `/api/shifts` — shift open/close/current/list (NEW)
+
+## Frontend Pages (Uzbek UI)
+
+- `/login` — kirish sahifasi
+- `/dashboard` — boshqaruv paneli
+- `/pos` — kassa (savdo)
+- `/products` — mahsulotlar
+- `/customers` — mijozlar
+- `/inventory` — ombor
+- `/warehouse` — ombor boshqaruvi
+- `/sales` — savdolar tarixi
+- `/expenses` — xarajatlar
+- `/deliveries` — yetkazib berish
+- `/reports` — hisobotlar
+- `/analytics` — tahlillar
+- `/users` — foydalanuvchilar (admin/superadmin)
+- `/suppliers` — yetkazib beruvchilar (NEW)
+- `/shifts` — smena boshqaruvi (NEW)
 
 ## TypeScript & Composite Projects
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references.
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+- **Always typecheck from the root** — run `pnpm run typecheck`
+- **`emitDeclarationOnly`** — only emit `.d.ts` files during typecheck
+- **Project references** — cross-package imports
 
 ## Root Scripts
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+- `pnpm run build` — runs `typecheck` first, then recursively runs `build`
+- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly`
 
-## Packages
-
-### `artifacts/api-server` (`@workspace/api-server`)
-
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
-
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
-
-### `lib/db` (`@workspace/db`)
-
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
-
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
-
-### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
+## Codegen
 
 Run codegen: `pnpm --filter @workspace/api-spec run codegen`
 
-### `lib/api-zod` (`@workspace/api-zod`)
+After adding new API routes to `openapi.yaml`, run codegen to regenerate React Query hooks (`lib/api-client-react`) and Zod schemas (`lib/api-zod`).
 
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
+## Database
 
-### `lib/api-client-react` (`@workspace/api-client-react`)
+Push schema changes: `pnpm --filter @workspace/db run push` (or `push-force` if needed)
 
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
+**NEVER change primary key ID column types** — this breaks existing data.
 
-### `scripts` (`@workspace/scripts`)
+## FIFO Inventory
 
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+Products use FIFO batches via `inventory_batches` table. When a sale is made, oldest batches are consumed first.
+
+## Seed / Sample Data
+
+5 sample suppliers exist in DB:
+1. PolyPlast Toshkent
+2. AquaTex Samarqand
+3. MetalTrub Namangan
+4. SanTex Buxoro
+5. HydroMaster Andijan

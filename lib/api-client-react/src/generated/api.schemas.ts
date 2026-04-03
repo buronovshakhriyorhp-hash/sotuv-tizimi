@@ -190,6 +190,7 @@ export interface Customer {
   address?: string | null;
   totalDebt: number;
   totalPurchases: number;
+  bonusPoints: number;
   createdAt: string;
 }
 
@@ -364,6 +365,79 @@ export interface CashSummary {
   netCash: number;
 }
 
+export interface Supplier {
+  id: number;
+  name: string;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  contactPerson?: string | null;
+  totalDebt: number;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSupplierBody {
+  name: string;
+  phone?: string;
+  address?: string;
+  contactPerson?: string;
+  totalDebt?: number;
+  notes?: string;
+}
+
+export interface UpdateSupplierBody {
+  name?: string;
+  phone?: string;
+  address?: string;
+  contactPerson?: string;
+  totalDebt?: number;
+  notes?: string;
+}
+
+export type ShiftStatus = (typeof ShiftStatus)[keyof typeof ShiftStatus];
+
+export const ShiftStatus = {
+  open: "open",
+  closed: "closed",
+} as const;
+
+export interface Shift {
+  id: number;
+  userId: number;
+  /** @nullable */
+  userName?: string | null;
+  status: ShiftStatus;
+  openedAt: string;
+  /** @nullable */
+  closedAt?: string | null;
+  openingCash: number;
+  /** @nullable */
+  closingCash?: number | null;
+  totalSales: number;
+  totalCash: number;
+  totalCard: number;
+  totalDebt: number;
+  salesCount: number;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface OpenShiftBody {
+  openingCash?: number;
+  notes?: string;
+}
+
+export interface CloseShiftBody {
+  closingCash?: number;
+  notes?: string;
+}
+
 export type ListProductsParams = {
   search?: string;
   categoryId?: number;
@@ -427,4 +501,8 @@ export type GetTopProductsParams = {
 export type GetCashSummaryParams = {
   dateFrom?: string;
   dateTo?: string;
+};
+
+export type ListSuppliersParams = {
+  search?: string;
 };

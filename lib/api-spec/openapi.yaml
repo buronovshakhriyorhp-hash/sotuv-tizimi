@@ -27,6 +27,10 @@ tags:
     description: Expense tracking
   - name: reports
     description: Reports & analytics
+  - name: suppliers
+    description: Supplier management
+  - name: shifts
+    description: Shift management
 paths:
   /healthz:
     get:
@@ -840,6 +844,174 @@ paths:
                 items:
                   $ref: "#/components/schemas/SaleWithDetails"
 
+  # SUPPLIERS
+  /suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [suppliers]
+      summary: List all suppliers
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of suppliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Supplier"
+    post:
+      operationId: createSupplier
+      tags: [suppliers]
+      summary: Create new supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupplierBody"
+      responses:
+        "201":
+          description: Supplier created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+
+  /suppliers/{id}:
+    get:
+      operationId: getSupplier
+      tags: [suppliers]
+      summary: Get supplier by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+    put:
+      operationId: updateSupplier
+      tags: [suppliers]
+      summary: Update supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSupplierBody"
+      responses:
+        "200":
+          description: Supplier updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+    delete:
+      operationId: deleteSupplier
+      tags: [suppliers]
+      summary: Delete supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Supplier deleted
+
+  # SHIFTS
+  /shifts:
+    get:
+      operationId: listShifts
+      tags: [shifts]
+      summary: List shifts
+      responses:
+        "200":
+          description: List of shifts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shift"
+
+  /shifts/current:
+    get:
+      operationId: getCurrentShift
+      tags: [shifts]
+      summary: Get current open shift for logged in user
+      responses:
+        "200":
+          description: Current shift
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shift"
+        "404":
+          description: No open shift
+
+  /shifts/open:
+    post:
+      operationId: openShift
+      tags: [shifts]
+      summary: Open a new shift
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenShiftBody"
+      responses:
+        "201":
+          description: Shift opened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shift"
+
+  /shifts/{id}/close:
+    post:
+      operationId: closeShift
+      tags: [shifts]
+      summary: Close a shift
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloseShiftBody"
+      responses:
+        "200":
+          description: Shift closed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shift"
+
 components:
   schemas:
     HealthStatus:
@@ -1159,6 +1331,8 @@ components:
           type: number
         totalPurchases:
           type: number
+        bonusPoints:
+          type: integer
         createdAt:
           type: string
           format: date-time
@@ -1167,6 +1341,7 @@ components:
         - name
         - totalDebt
         - totalPurchases
+        - bonusPoints
         - createdAt
 
     CreateCustomerBody:
@@ -1513,3 +1688,135 @@ components:
         - totalSales
         - totalExpenses
         - netCash
+
+    # SUPPLIERS
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        contactPerson:
+          type: ["string", "null"]
+        totalDebt:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - totalDebt
+        - createdAt
+        - updatedAt
+
+    CreateSupplierBody:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        contactPerson:
+          type: string
+        totalDebt:
+          type: number
+        notes:
+          type: string
+      required:
+        - name
+
+    UpdateSupplierBody:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        contactPerson:
+          type: string
+        totalDebt:
+          type: number
+        notes:
+          type: string
+
+    # SHIFTS
+    Shift:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [open, closed]
+        openedAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: ["string", "null"]
+          format: date-time
+        openingCash:
+          type: number
+        closingCash:
+          type: ["number", "null"]
+        totalSales:
+          type: number
+        totalCash:
+          type: number
+        totalCard:
+          type: number
+        totalDebt:
+          type: number
+        salesCount:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - status
+        - openedAt
+        - openingCash
+        - totalSales
+        - totalCash
+        - totalCard
+        - totalDebt
+        - salesCount
+        - createdAt
+
+    OpenShiftBody:
+      type: object
+      properties:
+        openingCash:
+          type: number
+        notes:
+          type: string
+
+    CloseShiftBody:
+      type: object
+      properties:
+        closingCash:
+          type: number
+        notes:
+          type: string

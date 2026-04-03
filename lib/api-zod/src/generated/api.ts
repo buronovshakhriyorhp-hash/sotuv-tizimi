@@ -346,6 +346,7 @@ export const ListCustomersResponseItem = zod.object({
   address: zod.string().nullish(),
   totalDebt: zod.number(),
   totalPurchases: zod.number(),
+  bonusPoints: zod.number(),
   createdAt: zod.coerce.date(),
 });
 export const ListCustomersResponse = zod.array(ListCustomersResponseItem);
@@ -373,6 +374,7 @@ export const GetCustomerResponse = zod.object({
   address: zod.string().nullish(),
   totalDebt: zod.number(),
   totalPurchases: zod.number(),
+  bonusPoints: zod.number(),
   createdAt: zod.coerce.date(),
 });
 
@@ -396,6 +398,7 @@ export const UpdateCustomerResponse = zod.object({
   address: zod.string().nullish(),
   totalDebt: zod.number(),
   totalPurchases: zod.number(),
+  bonusPoints: zod.number(),
   createdAt: zod.coerce.date(),
 });
 
@@ -419,6 +422,7 @@ export const PayCustomerDebtResponse = zod.object({
   address: zod.string().nullish(),
   totalDebt: zod.number(),
   totalPurchases: zod.number(),
+  bonusPoints: zod.number(),
   createdAt: zod.coerce.date(),
 });
 
@@ -901,3 +905,170 @@ export const GetPendingDeliveriesResponseItem = zod.object({
 export const GetPendingDeliveriesResponse = zod.array(
   GetPendingDeliveriesResponseItem,
 );
+
+/**
+ * @summary List all suppliers
+ */
+export const ListSuppliersQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+});
+
+export const ListSuppliersResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  phone: zod.string().nullish(),
+  address: zod.string().nullish(),
+  contactPerson: zod.string().nullish(),
+  totalDebt: zod.number(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListSuppliersResponse = zod.array(ListSuppliersResponseItem);
+
+/**
+ * @summary Create new supplier
+ */
+export const CreateSupplierBody = zod.object({
+  name: zod.string(),
+  phone: zod.string().optional(),
+  address: zod.string().optional(),
+  contactPerson: zod.string().optional(),
+  totalDebt: zod.number().optional(),
+  notes: zod.string().optional(),
+});
+
+/**
+ * @summary Get supplier by id
+ */
+export const GetSupplierParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSupplierResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  phone: zod.string().nullish(),
+  address: zod.string().nullish(),
+  contactPerson: zod.string().nullish(),
+  totalDebt: zod.number(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update supplier
+ */
+export const UpdateSupplierParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateSupplierBody = zod.object({
+  name: zod.string().optional(),
+  phone: zod.string().optional(),
+  address: zod.string().optional(),
+  contactPerson: zod.string().optional(),
+  totalDebt: zod.number().optional(),
+  notes: zod.string().optional(),
+});
+
+export const UpdateSupplierResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  phone: zod.string().nullish(),
+  address: zod.string().nullish(),
+  contactPerson: zod.string().nullish(),
+  totalDebt: zod.number(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete supplier
+ */
+export const DeleteSupplierParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List shifts
+ */
+export const ListShiftsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  userName: zod.string().nullish(),
+  status: zod.enum(["open", "closed"]),
+  openedAt: zod.coerce.date(),
+  closedAt: zod.coerce.date().nullish(),
+  openingCash: zod.number(),
+  closingCash: zod.number().nullish(),
+  totalSales: zod.number(),
+  totalCash: zod.number(),
+  totalCard: zod.number(),
+  totalDebt: zod.number(),
+  salesCount: zod.number(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListShiftsResponse = zod.array(ListShiftsResponseItem);
+
+/**
+ * @summary Get current open shift for logged in user
+ */
+export const GetCurrentShiftResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  userName: zod.string().nullish(),
+  status: zod.enum(["open", "closed"]),
+  openedAt: zod.coerce.date(),
+  closedAt: zod.coerce.date().nullish(),
+  openingCash: zod.number(),
+  closingCash: zod.number().nullish(),
+  totalSales: zod.number(),
+  totalCash: zod.number(),
+  totalCard: zod.number(),
+  totalDebt: zod.number(),
+  salesCount: zod.number(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Open a new shift
+ */
+export const OpenShiftBody = zod.object({
+  openingCash: zod.number().optional(),
+  notes: zod.string().optional(),
+});
+
+/**
+ * @summary Close a shift
+ */
+export const CloseShiftParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CloseShiftBody = zod.object({
+  closingCash: zod.number().optional(),
+  notes: zod.string().optional(),
+});
+
+export const CloseShiftResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  userName: zod.string().nullish(),
+  status: zod.enum(["open", "closed"]),
+  openedAt: zod.coerce.date(),
+  closedAt: zod.coerce.date().nullish(),
+  openingCash: zod.number(),
+  closingCash: zod.number().nullish(),
+  totalSales: zod.number(),
+  totalCash: zod.number(),
+  totalCard: zod.number(),
+  totalDebt: zod.number(),
+  salesCount: zod.number(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});

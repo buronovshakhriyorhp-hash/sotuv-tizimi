@@ -15,5 +15,6 @@ export interface Customer {
   address?: string | null;
   totalDebt: number;
   totalPurchases: number;
+  bonusPoints: number;
   createdAt: Date;
 }

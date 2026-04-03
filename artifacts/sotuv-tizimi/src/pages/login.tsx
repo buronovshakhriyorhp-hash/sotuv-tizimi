@@ -102,6 +102,7 @@ export default function LoginPage() {
               <span>Kassir:</span><span className="font-mono">kassir / kassir123</span>
               <span>Omborchi:</span><span className="font-mono">ombor / ombor123</span>
               <span>Kuryer:</span><span className="font-mono">kuryer / kuryer123</span>
+              <span className="text-primary font-medium">Hippo:</span><span className="font-mono text-primary">hippo / hippo123</span>
             </div>
           </div>
         </CardContent>

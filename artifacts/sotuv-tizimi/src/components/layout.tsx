@@ -28,21 +28,26 @@ import {
   Box,
   LogOut,
   Store,
+  Building2,
+  Clock,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
+const SUPER = ["admin", "superadmin"];
 const menuItems = [
-  { icon: LayoutDashboard, label: "Bosh sahifa", href: "/dashboard", roles: ["admin", "cashier"] },
-  { icon: ShoppingCart, label: "Sotuv (POS)", href: "/pos", roles: ["admin", "cashier"] },
-  { icon: Package, label: "Mahsulotlar", href: "/products", roles: ["admin", "cashier"] },
-  { icon: Boxes, label: "Ombor", href: "/inventory", roles: ["admin"] },
-  { icon: Users, label: "Mijozlar", href: "/customers", roles: ["admin", "cashier"] },
-  { icon: Receipt, label: "Sotuvlar", href: "/sales", roles: ["admin", "cashier"] },
-  { icon: CreditCard, label: "Xarajatlar", href: "/expenses", roles: ["admin"] },
-  { icon: BarChart3, label: "Hisobotlar", href: "/reports", roles: ["admin"] },
-  { icon: Settings, label: "Foydalanuvchilar", href: "/users", roles: ["admin"] },
-  { icon: Truck, label: "Yetkazib Berish", href: "/deliveries", roles: ["admin", "courier"] },
-  { icon: Box, label: "Omborxona", href: "/warehouse", roles: ["admin", "warehouse"] },
+  { icon: LayoutDashboard, label: "Bosh sahifa", href: "/dashboard", roles: [...SUPER, "cashier"] },
+  { icon: ShoppingCart, label: "Sotuv (POS)", href: "/pos", roles: [...SUPER, "cashier"] },
+  { icon: Package, label: "Mahsulotlar", href: "/products", roles: [...SUPER, "cashier"] },
+  { icon: Boxes, label: "Ombor", href: "/inventory", roles: SUPER },
+  { icon: Users, label: "Mijozlar", href: "/customers", roles: [...SUPER, "cashier"] },
+  { icon: Receipt, label: "Sotuvlar", href: "/sales", roles: [...SUPER, "cashier"] },
+  { icon: CreditCard, label: "Xarajatlar", href: "/expenses", roles: SUPER },
+  { icon: BarChart3, label: "Hisobotlar", href: "/reports", roles: SUPER },
+  { icon: Settings, label: "Foydalanuvchilar", href: "/users", roles: SUPER },
+  { icon: Truck, label: "Yetkazib Berish", href: "/deliveries", roles: [...SUPER, "courier"] },
+  { icon: Box, label: "Omborxona", href: "/warehouse", roles: [...SUPER, "warehouse"] },
+  { icon: Building2, label: "Yetkazib Beruvchilar", href: "/suppliers", roles: SUPER },
+  { icon: Clock, label: "Smena Boshqaruvi", href: "/shifts", roles: [...SUPER, "cashier"] },
 ];
 
 function AppSidebar() {
@@ -97,7 +102,7 @@ function AppSidebar() {
           <div className="flex flex-col overflow-hidden flex-1 min-w-0">
             <span className="text-sm font-medium truncate">{user.fullName}</span>
             <span className="text-xs text-muted-foreground capitalize">
-              {{ admin: "Admin", cashier: "Kassir", warehouse: "Omborchi", courier: "Kuryer" }[user.role] ?? user.role}
+              {{ admin: "Admin", cashier: "Kassir", warehouse: "Omborchi", courier: "Kuryer", superadmin: "Super Admin" }[user.role] ?? user.role}
             </span>
           </div>
         </div>

@@ -9,6 +9,8 @@ import customersRouter from "./customers";
 import salesRouter from "./sales";
 import expensesRouter from "./expenses";
 import reportsRouter from "./reports";
+import suppliersRouter from "./suppliers";
+import shiftsRouter from "./shifts";
 
 const router: IRouter = Router();
 
@@ -22,5 +24,7 @@ router.use(customersRouter);
 router.use(salesRouter);
 router.use(expensesRouter);
 router.use(reportsRouter);
+router.use(suppliersRouter);
+router.use(shiftsRouter);
 
 export default router;

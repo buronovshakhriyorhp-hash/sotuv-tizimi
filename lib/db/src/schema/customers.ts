@@ -1,4 +1,4 @@
-import { pgTable, text, serial, numeric, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, numeric, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -9,6 +9,7 @@ export const customersTable = pgTable("customers", {
   address: text("address"),
   totalDebt: numeric("total_debt", { precision: 15, scale: 2 }).notNull().default("0"),
   totalPurchases: numeric("total_purchases", { precision: 15, scale: 2 }).notNull().default("0"),
+  bonusPoints: integer("bonus_points").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

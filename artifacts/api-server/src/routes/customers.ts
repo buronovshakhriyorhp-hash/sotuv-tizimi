@@ -22,6 +22,7 @@ function formatCustomer(c: typeof customersTable.$inferSelect) {
     address: c.address,
     totalDebt: Number(c.totalDebt),
     totalPurchases: Number(c.totalPurchases),
+    bonusPoints: c.bonusPoints ?? 0,
     createdAt: c.createdAt,
   };
 }

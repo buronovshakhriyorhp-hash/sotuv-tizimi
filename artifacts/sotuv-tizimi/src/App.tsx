@@ -15,6 +15,8 @@ import ReportsPage from "@/pages/reports";
 import UsersPage from "@/pages/users";
 import DeliveriesPage from "@/pages/deliveries";
 import WarehousePage from "@/pages/warehouse";
+import SuppliersPage from "@/pages/suppliers";
+import ShiftsPage from "@/pages/shifts";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { setupAuth } from "@/lib/auth-setup";
 import { AppLayout } from "@/components/layout";
@@ -74,6 +76,7 @@ function Router() {
         cashier: "/pos",
         warehouse: "/warehouse",
         courier: "/deliveries",
+        superadmin: "/dashboard",
       };
       setLocation(roleHome[user.role] ?? "/dashboard");
     } else if (!user && location !== "/login") {
@@ -86,37 +89,43 @@ function Router() {
       <Switch>
         <Route path="/login" component={LoginPage} />
         <Route path="/dashboard">
-          <ProtectedRoute component={DashboardPage} allowedRoles={["admin", "cashier"]} />
+          <ProtectedRoute component={DashboardPage} allowedRoles={["admin", "cashier", "superadmin"]} />
         </Route>
         <Route path="/pos">
-          <ProtectedRoute component={POSPage} allowedRoles={["admin", "cashier"]} />
+          <ProtectedRoute component={POSPage} allowedRoles={["admin", "cashier", "superadmin"]} />
         </Route>
         <Route path="/products">
-          <ProtectedRoute component={ProductsPage} allowedRoles={["admin", "cashier"]} />
+          <ProtectedRoute component={ProductsPage} allowedRoles={["admin", "cashier", "superadmin"]} />
         </Route>
         <Route path="/inventory">
-          <ProtectedRoute component={InventoryPage} allowedRoles={["admin"]} />
+          <ProtectedRoute component={InventoryPage} allowedRoles={["admin", "superadmin"]} />
         </Route>
         <Route path="/customers">
-          <ProtectedRoute component={CustomersPage} allowedRoles={["admin", "cashier"]} />
+          <ProtectedRoute component={CustomersPage} allowedRoles={["admin", "cashier", "superadmin"]} />
         </Route>
         <Route path="/sales">
-          <ProtectedRoute component={SalesPage} allowedRoles={["admin", "cashier"]} />
+          <ProtectedRoute component={SalesPage} allowedRoles={["admin", "cashier", "superadmin"]} />
         </Route>
         <Route path="/expenses">
-          <ProtectedRoute component={ExpensesPage} allowedRoles={["admin"]} />
+          <ProtectedRoute component={ExpensesPage} allowedRoles={["admin", "superadmin"]} />
         </Route>
         <Route path="/reports">
-          <ProtectedRoute component={ReportsPage} allowedRoles={["admin"]} />
+          <ProtectedRoute component={ReportsPage} allowedRoles={["admin", "superadmin"]} />
         </Route>
         <Route path="/users">
-          <ProtectedRoute component={UsersPage} allowedRoles={["admin"]} />
+          <ProtectedRoute component={UsersPage} allowedRoles={["admin", "superadmin"]} />
         </Route>
         <Route path="/deliveries">
-          <ProtectedRoute component={DeliveriesPage} allowedRoles={["admin", "courier"]} />
+          <ProtectedRoute component={DeliveriesPage} allowedRoles={["admin", "courier", "superadmin"]} />
         </Route>
         <Route path="/warehouse">
-          <ProtectedRoute component={WarehousePage} allowedRoles={["admin", "warehouse"]} />
+          <ProtectedRoute component={WarehousePage} allowedRoles={["admin", "warehouse", "superadmin"]} />
+        </Route>
+        <Route path="/suppliers">
+          <ProtectedRoute component={SuppliersPage} allowedRoles={["admin", "superadmin"]} />
+        </Route>
+        <Route path="/shifts">
+          <ProtectedRoute component={ShiftsPage} allowedRoles={["admin", "cashier", "superadmin"]} />
         </Route>
         <Route component={NotFound} />
       </Switch>
